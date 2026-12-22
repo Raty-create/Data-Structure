@@ -80,8 +80,6 @@ x64/
 *.recipe
 
 # 대용량 데이터/출력 파일
-Binary Search Tree/LOLDic.txt
 Binary Search Tree/output_*.txt
 # Singly and Doubly 폴더의 대용량 파일
-Singly and Doubly Linked List Performance Comparison/LOLDic.txt
 Singly and Doubly Linked List Performance Comparison/output_*.txt
