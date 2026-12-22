@@ -25,7 +25,7 @@ int main() {
 		printf("파일 열기 실패");
 		return 0;
 	}
-
+	
 	while (fgets(line,  sizeof(line), fp) != NULL) {
 		if (sscanf(line, "%49[^\t]\t%d\t%d\t%d\t%d\t%s", champ[champCount].name, &champ[champCount].hp, &champ[champCount].mp, &champ[champCount].speed, &champ[champCount].range, champ[champCount].position) == 6)
 			champCount++;

@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <windows.h>
-#include <conio.h>
 
 #define SAVE_FILE "gomoku_save.txt"
 #define SIZE 100
@@ -231,56 +230,150 @@ Sequence analyzeSequenceGap(char line[], int posX[], int posY[], int length) {
 Sequence analyzeThreat(char line[], int posX[], int posY[], int length) {
 	Sequence result = { 0 };
 
-	for (int start = 0; start < length; start++) {
-		if (line[start] != '@' && line[start] != 'o') continue;
-
+	int start = 0;
+	while (start < length) {
+		// 돌이 없는 경우
+		if (line[start] != '@' && line[start] != 'o') {
+			start++;
+			continue;
+		}
 		char stone = line[start];
+
+		// 현재 위치에서 연속된 돌의 개수(L) 계산
+		int L = 0;
+		while (start + L < length && line[start + L] == stone)
+			L++;
+
+		// 한 칸 띈 빈칸 바로 뒤에 같은 돌(R)이 연속해서 있는지 확인
+		int gapIdx = start + L;
+		int R = 0;
+		if (gapIdx < length && line[gapIdx] == '+') {
+			while (gapIdx + 1 + R < length && line[gapIdx + 1 + R] == stone)
+				R++;
+		}
 
 		int saveX[COL];
 		int saveY[ROW];
-
 		int posCount = 0;
-
-		int count = 0;
-		int emptyUsed = 0;
-
-		Pattern saveGap = { 0 };
-		saveGap.frontX = saveGap.frontY = -1;
-		saveGap.gapX = saveGap.gapY = -1;
-		saveGap.backX = saveGap.backY = -1;
-
-		if (start > 0 && line[start - 1] == '+') {
-			saveGap.frontX = posX[start - 1];
-			saveGap.frontY = posY[start - 1];
+		for (int i = 0; i < L; i++) {
+			saveX[posCount] = posX[start + i];
+			saveY[posCount] = posY[start + i];
+			posCount++;
+		}
+		for (int i = 0; i < R; i++) {
+			saveX[posCount] = posX[gapIdx + 1 + i];
+			saveY[posCount] = posY[gapIdx + 1 + i];
+			posCount++;
 		}
 
-		int i;
-		for (i = start; i < length; i++) {
-			if (line[i] == stone) {
-				count++;
+		// 판정 로직
+		if (R > 0) {
+			// 한 칸 띈 돌 패턴(L + gap + R)
+			int total = L + R + 1;
 
-				saveX[posCount] = posX[i];
-				saveY[posCount] = posY[i];
+			if (total == 4 || total == 5) {
+				Pattern saveGap = { 0 };
+				saveGap.frontX = saveGap.frontY = -1;
+				saveGap.backX = saveGap.backY = -1;
+				saveGap.gapX = posX[gapIdx];
+				saveGap.gapY = posY[gapIdx];
 
-				posCount++;
+				updateThreat(&result, stone, saveX, saveY, posCount, &saveGap);
 			}
-			else if (line[i] == '+' && emptyUsed == 0 && i + 1 < length && line[i + 1] == stone) {
-				emptyUsed = 1;
+			else if (total >= 6) {
+				if (L == 3 || L == 4) {
+					int frontIdx = start - 1;
+					if (frontIdx >= 0 && line[frontIdx] == '+') {
+						int leftStones = 0;
+						int ci = frontIdx - 1;
 
-				saveGap.gapX = posX[i];
-				saveGap.gapY = posY[i];
+						while (ci >= 0 && line[ci] == stone) {
+							leftStones++;
+							ci--;
+						}
+
+						if (leftStones + 1 + L <= 5) {
+							Pattern saveGap = { 0 };
+							saveGap.gapX = saveGap.gapY = -1;
+							saveGap.backX = saveGap.backY = -1;
+							saveGap.frontX = posX[frontIdx];
+							saveGap.frontY = posY[frontIdx];
+
+							updateThreat(&result, stone, saveX, saveY, L, &saveGap);
+						}
+					}
+				}
+				if (R == 3 || R == 4) {
+					int backIdx = gapIdx + 1 + R;
+					if (backIdx < length && line[backIdx] == '+') {
+						int rightStones = 0;
+						int ci = backIdx + 1;
+
+						while (ci < length && line[ci] == stone) {
+							rightStones++;
+							ci++;
+						}
+
+						if (R + 1 + rightStones <= 5) {
+							Pattern saveGap = { 0 };
+							saveGap.gapX = saveGap.gapY = -1;
+							saveGap.frontX = saveGap.frontY = -1;
+							saveGap.backX = posX[backIdx];
+							saveGap.backY = posY[backIdx];
+
+							updateThreat(&result, stone, &saveX[L], &saveY[L], R, &saveGap);
+						}
+					}
+				}
 			}
-			else break;
+			start += L;
 		}
-		if (count == 3 || count == 4) {
-			if (i < length && line[i] == '+') {
-				saveGap.backX = posX[i];
-				saveGap.backY = posY[i];
+		else {
+			// 빈칸이 없는 연속된 단일 패턴(L만 존재)
+			if (L == 3 || L == 4) {
+				Pattern saveGap = { 0 };
+				saveGap.frontX = saveGap.frontY = -1;
+				saveGap.gapX = saveGap.gapY = -1;
+				saveGap.backX = saveGap.backY = -1;
+
+				int hasThreat = 0;
+				if (start > 0 && line[start - 1] == '+') {
+					int leftStones = 0;
+					int ci = start - 2;
+
+					while (ci >= 0 && line[ci] == stone) {
+						leftStones++;
+						ci--;
+					}
+
+					if (leftStones + 1 + L <= 5) {
+						saveGap.frontX = posX[start - 1];
+						saveGap.frontY = posY[start - 1];
+						hasThreat = 1;
+					}
+				}
+				if (start + L < length && line[start + L] == '+') {
+					int rightStones = 0;
+					int ci = start + L + 1;
+
+					while (ci < length && line[ci] == stone) {
+						rightStones++;
+						ci++;
+					}
+
+					if (L + 1 + rightStones <= 5) {
+						saveGap.backX = posX[start + L];
+						saveGap.backY = posY[start + L];
+						hasThreat = 1;
+					}
+				}
+				if (hasThreat) {
+					updateThreat(&result, stone, saveX, saveY, posCount, &saveGap);
+				}
 			}
-			updateThreat(&result, stone, saveX, saveY, posCount, &saveGap);
+			start += L;
 		}
 	}
-
 	return result;
 }
 
@@ -712,7 +805,7 @@ void printSequence(Sequence seqs[], int count, const char* label, int showGap) {
 	}
 }
 
-// 돌 위치를 highlight (analySequenceGap 결과용)
+// 돌 위치를 highlight (analyzeSequenceGap 결과용)
 static void markHighlight(char highlight[ROW][COL], Sequence seqs[], int count) {
 	for (int n = 0; n < count; n++) {
 		int b = seqs[n].maxBlack;
@@ -737,7 +830,7 @@ static void markHighlight(char highlight[ROW][COL], Sequence seqs[], int count) 
 	}
 }
 
-// 빈칸 highlight (analyThreat 결과용)
+// 빈칸 highlight (analyzeThreat 결과용)
 static void markThreat(char highlight[ROW][COL], Sequence seqs[], int count, int turn) {
 	int showBlack = (turn % 2 == 1);
 	int showWhite = (turn % 2 == 0);
@@ -841,6 +934,8 @@ static void handlePlaceStone(char board[][COL], int* turn, int* countBlack, int*
 	undoHistory[undoCount][0] = inputX;
 	undoHistory[undoCount][1] = inputY;
 	undoCount++;
+
+	redoCount = 0;
 
 	(*turn)++;
 
@@ -977,7 +1072,7 @@ int loadGame(char board[ROW][COL], int* turn, int* countBlack, int* countWhite) 
 			if (ch == '\n' || ch == EOF) {
 				x--;
 				continue;
-			}
+			}	
 			board[y][x] = (char)ch;
 		}
 	}
@@ -1042,7 +1137,7 @@ void deleteSaveFile() {
 }
 
 // 무르기
-void  undoMove(char board[ROW][COL], int* turn, int* countBlack, int* countWhite) {
+void undoMove(char board[ROW][COL], int* turn, int* countBlack, int* countWhite) {
 	if (*turn == 0 || undoCount == 0) {
 		printf("무를 수 있는 수가 없습니다.");
 		Sleep(3000);
@@ -1121,7 +1216,7 @@ int main() {
 		if (choice == 2) loadGame(board, &turn, &countBlack, &countWhite);
 	}
 
-	const char* printFirstMenu[] = { "종료", "돌 놓기", "개수 확인", "게임 저장", "게임 로드", "저장 삭제", };
+	const char* printFirstMenu[] = { "종료", "돌 놓기", "개수 확인", "게임 저장", "게임 로드", "저장 삭제" };
 
 	while (1) {
 		static Sequence rowT[ROW], colT[COL];
@@ -1155,7 +1250,7 @@ int main() {
 		case 1:
 			printf("\n프로그램 종료\n");
 			return 0;
-		case 2:
+		case 2:	
 			handlePlaceStone(board, &turn, &countBlack, &countWhite);
 			break;
 		case 3:

@@ -1,0 +1,16 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="BADUK/BADUK.vcxproj" Id="4a294b6c-8f8b-4535-9970-fcc6249542e0" />
+  <Project Path="Binary Search Tree/Binary Search Tree.vcxproj" Id="a7c68e39-e8ab-437e-a9e9-882cfde1fd26" />
+  <Project Path="Doubly_Linked_List/Doubly_Linked_List.vcxproj" Id="e589e2a7-1f86-430c-b76e-37109d03d0eb" />
+  <Project Path="GOMOKU/GOMOKU.vcxproj" Id="88f92c88-5dc7-40f8-8002-67fab2342169" />
+  <Project Path="LOL/LOL.vcxproj" Id="fc7b4c1c-f552-40da-90db-5f2976d4f921" />
+  <Project Path="LOL_RecursiveFunction/LOL_RecursiveFunction.vcxproj" Id="421c3a4e-57fa-49da-85ca-104243482043" />
+  <Project Path="MOVE_C/MOVE_C.vcxproj" Id="e15ff20a-7547-484f-a25b-cc1d771efa5f" />
+  <Project Path="PRINTSTAR/PRINTSTAR.vcxproj" Id="415cf083-d9fc-42b5-8f3f-90834315e275" />
+  <Project Path="Singly and Doubly Linked List Performance Comparison/Singly and Doubly Linked List Performance Comparison.vcxproj" Id="7c16c690-72c5-4ffb-a245-4a5ac6c50064" />
+  <Project Path="Singly_Linked_List/Singly_Linked_List.vcxproj" Id="f9338da8-1bdb-4f31-98bd-34f449e59d4c" />
+</Solution>
